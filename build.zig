@@ -5,8 +5,6 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const maybe_registry = b.option(std.Build.LazyPath, "registry", "Path to the Vulkan registry");
-    if (maybe_registry == null) std.log.info("no vk.xml path provided, pulling from https://github.com/KhronosGroup/Vulkan-Headers", .{});
-
     const registry = maybe_registry orelse b.dependency("vulkan_headers", .{}).path("registry/vk.xml");
     const vk_gen = b.dependency("vulkan", .{}).artifact("vulkan-zig-generator");
     const vk_gen_cmd = b.addRunArtifact(vk_gen);
