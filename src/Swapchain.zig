@@ -88,7 +88,7 @@ pub fn create(
     settings: CreateSettings,
     allocation_callbacks: ?*const vk.AllocationCallbacks,
 ) CreateError!Swapchain {
-    assert(surface != .null_handle);
+    assert(surface != .null);
 
     const capabilities = try instance.getPhysicalDeviceSurfaceCapabilitiesKHR(physical_device, surface);
 
@@ -137,7 +137,7 @@ pub fn create(
         .composite_alpha = settings.composite_alpha,
         .present_mode = present_mode,
         .clipped = settings.clipped,
-        .old_swapchain = if (settings.old_swapchain) |old| old else .null_handle,
+        .old_swapchain = if (settings.old_swapchain) |old| old else .null,
     };
 
     const swapchain = try device.createSwapchainKHR(&swapchain_info, allocation_callbacks);
@@ -202,10 +202,10 @@ pub fn getImageViews(
 ) GetImageViewsError!void {
     assert(buffer.len == images.len);
 
-    @memset(buffer, .null_handle);
+    @memset(buffer, .null);
     errdefer {
         for (buffer) |view| {
-            if (view != .null_handle) device.destroyImageView(view, allocation_callbacks);
+            if (view != .null) device.destroyImageView(view, allocation_callbacks);
         }
     }
 
@@ -246,10 +246,10 @@ pub fn getImageViewsAlloc(
     allocation_callbacks: ?*const vk.AllocationCallbacks,
 ) GetImageViewsErrorAlloc![]vk.ImageView {
     const image_views = try allocator.alloc(vk.ImageView, images.len);
-    @memset(image_views, .null_handle);
+    @memset(image_views, .null);
     errdefer {
         for (image_views) |view| {
-            if (view != .null_handle) device.destroyImageView(view, allocation_callbacks);
+            if (view != .null) device.destroyImageView(view, allocation_callbacks);
         }
         allocator.free(image_views);
     }

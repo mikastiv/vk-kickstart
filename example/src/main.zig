@@ -22,9 +22,9 @@ const FrameResource = struct {
     image_acquire_semaphore: vk.Semaphore,
 
     const empty: FrameResource = .{
-        .command_pool = .null_handle,
+        .command_pool = .null,
         .command_buffer = undefined,
-        .image_acquire_semaphore = .null_handle,
+        .image_acquire_semaphore = .null,
     };
 };
 
@@ -123,13 +123,13 @@ pub fn main(init: std.process.Init) !void {
 
     const debug_messenger = switch (debug_mode) {
         true => try vkk.instance.createDebugMessenger(instance, .{}, null),
-        false => .null_handle,
+        false => .null,
     };
     defer if (debug_mode) {
         instance.destroyDebugUtilsMessengerEXT(debug_messenger, null);
     };
 
-    var surface: vk.SurfaceKHR = .null_handle;
+    var surface: vk.SurfaceKHR = .null;
     if (!sdl.SDL_Vulkan_CreateSurface(
         window,
         @ptrCast(instance.handle),
@@ -145,7 +145,7 @@ pub fn main(init: std.process.Init) !void {
         .surface = surface,
         .preferred_types = &.{.discrete_gpu},
         .minimum_api_version = vk.API_VERSION_1_4,
-        .required_extensions = &.{vk.extensions.khr_swapchain.name},
+        .required_extensions = &.{vk.device_extensions.khr_swapchain.name},
         .required_features_12 = .{
             .timeline_semaphore = .true,
         },
@@ -186,7 +186,7 @@ pub fn main(init: std.process.Init) !void {
         surface,
         window_width,
         window_height,
-        .null_handle,
+        .null,
     );
     defer swapchain.destroy(allocator, device);
 
@@ -328,7 +328,7 @@ pub fn main(init: std.process.Init) !void {
             swapchain.handle,
             std.math.maxInt(u64),
             frame_resource.image_acquire_semaphore,
-            .null_handle,
+            .null,
         ) catch |err| switch (err) {
             error.OutOfDateKHR => {
                 recreate_swapchain = true;
@@ -423,7 +423,7 @@ fn submitCommandBuffer(
         .signal_semaphore_info_count = semaphore_signals.len,
         .p_signal_semaphore_infos = &semaphore_signals,
     };
-    try queue.submit2(@ptrCast(&submit_info), .null_handle);
+    try queue.submit2(@ptrCast(&submit_info), .null);
 }
 
 fn createDepthImage(vma_allocator: vma.Allocator, device: Device, width: u32, height: u32) !GpuImage {
@@ -795,9 +795,9 @@ fn createGraphicsPipeline(
         .base_pipeline_index = 0,
     };
 
-    var graphics_pipeline: vk.Pipeline = .null_handle;
+    var graphics_pipeline: vk.Pipeline = .null;
     const result = try device.createGraphicsPipelines(
-        .null_handle,
+        .null,
         @ptrCast(&pipeline_ci),
         null,
         @ptrCast(&graphics_pipeline),
@@ -822,10 +822,10 @@ fn createFrameResources(device: Device, queue_family_index: u32) ![max_frames_in
     var objects: [max_frames_in_flight]FrameResource = @splat(.empty);
     errdefer {
         for (objects) |object| {
-            if (object.command_pool != .null_handle) {
+            if (object.command_pool != .null) {
                 device.destroyCommandPool(object.command_pool, null);
             }
-            if (object.image_acquire_semaphore != .null_handle) {
+            if (object.image_acquire_semaphore != .null) {
                 device.destroySemaphore(object.image_acquire_semaphore, null);
             }
         }

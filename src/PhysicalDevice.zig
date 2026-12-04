@@ -43,7 +43,7 @@ pub const QueuePreference = enum {
 
 pub const SelectSettings = struct {
     /// Vulkan render surface.
-    surface: vk.SurfaceKHR = .null_handle,
+    surface: vk.SurfaceKHR = .null,
     /// Name of the device to select.
     name: ?[*:0]const u8 = null,
     /// Required Vulkan version. If required version and minimum version are not set, the latest
@@ -205,7 +205,7 @@ pub fn select(
     }
 
     if (selected.portability_ext_available) {
-        try extensions.append(allocator, vk.extensions.khr_portability_subset.name);
+        try extensions.append(allocator, vk.device_extensions.khr_portability_subset.name);
     }
 
     if (build_options.verbose) {
@@ -478,11 +478,11 @@ fn isDeviceSuitable(
         return .{ false, .no_graphics_queue };
     }
 
-    if (surface != .null_handle) {
+    if (surface != .null) {
         if (device.present_queue_family_index == null) {
             return .{ false, .no_present_queue };
         }
-        if (!isExtensionAvailable(device.available_extensions, vk.extensions.khr_swapchain.name)) {
+        if (!isExtensionAvailable(device.available_extensions, vk.device_extensions.khr_swapchain.name)) {
             return .{ false, .missing_swapchain_extension };
         }
         if (!try isCompatibleWithSurface(instance, device.handle, surface)) {
@@ -581,11 +581,11 @@ fn getPhysicalDeviceInfo(
         .{ .transfer = true },
     );
     const present_queue_family_index = switch (surface) {
-        .null_handle => null,
+        .null => null,
         else => try getPresentQueue(instance, handle, queue_families, surface),
     };
 
-    const portability_ext_available = isExtensionAvailable(available_extensions, vk.extensions.khr_portability_subset.name);
+    const portability_ext_available = isExtensionAvailable(available_extensions, vk.device_extensions.khr_portability_subset.name);
 
     return .{
         .handle = handle,

@@ -155,7 +155,7 @@ pub fn create(
 
     const portability_enumeration_support = isExtensionAvailable(
         available_extensions,
-        vk.extensions.khr_portability_enumeration.name,
+        vk.instance_extensions.khr_portability_enumeration.name,
     );
 
     var debug_messenger_info: vk.DebugUtilsMessengerCreateInfoEXT = .{
@@ -335,17 +335,17 @@ fn getRequiredExtensions(
     errdefer required_extensions.deinit(allocator);
 
     if (!headless) {
-        if (!try addExtension(allocator, available_extensions, vk.extensions.khr_surface.name, &required_extensions)) {
+        if (!try addExtension(allocator, available_extensions, vk.instance_extensions.khr_surface.name, &required_extensions)) {
             return error.SurfaceExtensionNotAvailable;
         }
 
         const windowing_extensions: []const [*:0]const u8 = switch (builtin.os.tag) {
-            .windows => &.{vk.extensions.khr_win_32_surface.name},
-            .macos => &.{vk.extensions.ext_metal_surface.name},
+            .windows => &.{vk.instance_extensions.khr_win_32_surface.name},
+            .macos => &.{vk.instance_extensions.ext_metal_surface.name},
             .linux => &.{
-                vk.extensions.khr_xlib_surface.name,
-                vk.extensions.khr_xcb_surface.name,
-                vk.extensions.khr_wayland_surface.name,
+                vk.instance_extensions.khr_xlib_surface.name,
+                vk.instance_extensions.khr_xcb_surface.name,
+                vk.instance_extensions.khr_wayland_surface.name,
             },
             else => @compileError("unsupported platform"),
         };
@@ -359,12 +359,12 @@ fn getRequiredExtensions(
     }
 
     if (enable_debug_messenger) {
-        if (!try addExtension(allocator, available_extensions, vk.extensions.ext_debug_utils.name, &required_extensions)) {
+        if (!try addExtension(allocator, available_extensions, vk.instance_extensions.ext_debug_utils.name, &required_extensions)) {
             return error.DebugMessengerExtensionNotAvailable;
         }
     }
 
-    _ = addExtension(allocator, available_extensions, vk.extensions.khr_portability_enumeration.name, &required_extensions) catch {};
+    _ = addExtension(allocator, available_extensions, vk.instance_extensions.khr_portability_enumeration.name, &required_extensions) catch {};
 
     loop: for (config_extensions) |ext| {
         for (required_extensions.items) |req_ext| {

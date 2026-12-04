@@ -12,8 +12,8 @@
             .hash = "sdl-1.0.3+3.4.16-i4QD0VwGqgDmmhfOmpwPL3MnU2bKAwYkLxFO3NvpBw4w",
         },
         .vma_zig = .{
-            .url = "git+https://codeberg.org/mikastiv/vma-zig#1c430e7c906b927b46b47bf2ae7982cb72f27d24",
-            .hash = "vma_zig-0.1.0-AoJBthrrAABCit8VOpic5OEHTrWd6FvdEhyKaPGy_0jo",
+            .url = "git+https://codeberg.org/mikastiv/vma-zig#e0d8729e544ffd3059b029880cbcacbb5772286c",
+            .hash = "vma_zig-0.1.0-AoJBtjHrAAAsNVTVk0O7XKhSr3KDA-OSO5NJmyIJqXpX",
         },
     },
     .paths = .{
