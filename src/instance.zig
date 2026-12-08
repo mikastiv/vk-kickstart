@@ -178,16 +178,18 @@ pub fn create(
         settings.disabled_validation_features.len != 0;
 
     var p_next = settings.p_next_chain;
-    if (settings.debug_messenger.enable and has_validations_features) {
-        p_next = @ptrCast(&debug_messenger_info);
-        debug_messenger_info.p_next = @ptrCast(&validation_features);
-        validation_features.p_next = settings.p_next_chain;
-    } else if (settings.debug_messenger.enable) {
-        p_next = @ptrCast(&debug_messenger_info);
-        debug_messenger_info.p_next = settings.p_next_chain;
-    } else {
-        p_next = @ptrCast(&validation_features);
-        validation_features.p_next = settings.p_next_chain;
+    if (settings.enable_validation) {
+        if (settings.debug_messenger.enable and has_validations_features) {
+            p_next = @ptrCast(&debug_messenger_info);
+            debug_messenger_info.p_next = @ptrCast(&validation_features);
+            validation_features.p_next = settings.p_next_chain;
+        } else if (settings.debug_messenger.enable) {
+            p_next = @ptrCast(&debug_messenger_info);
+            debug_messenger_info.p_next = settings.p_next_chain;
+        } else {
+            p_next = @ptrCast(&validation_features);
+            validation_features.p_next = settings.p_next_chain;
+        }
     }
 
     const instance_info = vk.InstanceCreateInfo{

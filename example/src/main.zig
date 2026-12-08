@@ -112,7 +112,13 @@ pub fn main(init: std.process.Init) !void {
             .app_name = "Vulkan",
             .minimum_api_version = vk.API_VERSION_1_4,
             .required_extensions = @ptrCast(instance_extensions[0..instance_extensions_count]),
+            .enable_validation = debug_mode,
             .enabled_validation_features = &.{.best_practices_ext},
+            .debug_messenger = .{
+                .enable = debug_mode,
+                .message_severity = .{ .info_ext = true, .error_ext = true, .warning_ext = true },
+                .message_type = .{ .performance_ext = true, .validation_ext = true },
+            },
         },
         null,
     );
